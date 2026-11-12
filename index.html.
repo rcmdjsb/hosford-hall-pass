@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hosford Hall Pass Kiosk</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans select-none">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-slate-800 border-b border-slate-700 px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></div>
+      <h1 class="text-xl font-bold tracking-tight">Classroom Hall Pass</h1>
+    </div>
+    <button id="modeToggleBtn" onclick="toggleMode()" class="text-sm bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-lg font-medium transition">
+      Teacher View
+    </button>
+  </header>
+
+  <!-- STUDENT KIOSK VIEW -->
+  <main id="kioskView" class="max-w-4xl mx-auto p-6 grid md:grid-cols-5 gap-6">
+    
+    <!-- Left: Sign Out Form -->
+    <section class="md:col-span-3 bg-slate-800 rounded-2xl p-6 border border-slate-700 shadow-xl">
+      <h2 class="text-2xl font-bold mb-1">Need a Hall Pass?</h2>
+      <p class="text-slate-400 text-sm mb-6">Enter your name and tap where you're headed.</p>
+
+      <div id="capacityWarning" class="hidden mb-6 bg-amber-500/20 border border-amber-500 text-amber-200 p-4 rounded-xl text-center font-semibold">
+        2 students are currently out. Please wait for a pass to return!
+      </div>
+
+      <form id="passForm" onsubmit="createPass(event)" class="space-y-6">
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-2">Student Name</label>
+          <input id="studentNameInput" type="text" required placeholder="First & Last Initial (e.g. Maya R.)"
+            class="w-full text-xl bg-slate-900 border border-slate-600 rounded-xl px-4 py-4 text-white focus:outline-none focus:border-blue-500" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-2">Destination</label>
+          <div class="grid grid-cols-2 gap-3" id="destButtons">
+            <button type="button" onclick="selectDest('Restroom')" data-dest="Restroom" class="dest-btn py-4 px-3 rounded-xl border-2 border-slate-600 bg-slate-900 text-lg font-semibold hover:border-blue-400 transition">Restroom</button>
+            <button type="button" onclick="selectDest('Water Fountain')" data-dest="Water Fountain" class="dest-btn py-4 px-3 rounded-xl border-2 border-slate-600 bg-slate-900 text-lg font-semibold hover:border-blue-400 transition">Water</button>
+            <button type="button" onclick="selectDest('Office / Nurse')" data-dest="Office / Nurse" class="dest-btn py-4 px-3 rounded-xl border-2 border-slate-600 bg-slate-900 text-lg font-semibold hover:border-blue-400 transition">Office / Nurse</button>
+            <button type="button" onclick="selectDest('Counselor')" data-dest="Counselor" class="dest-btn py-4 px-3 rounded-xl border-2 border-slate-600 bg-slate-900 text-lg font-semibold hover:border-blue-400 transition">Counselor</button>
+            <button type="button" onclick="selectDest('Locker')" data-dest="Locker" class="dest-btn py-4 px-3 rounded-xl border-2 border-slate-600 bg-slate-900 text-lg font-semibold hover:border-blue-400 transition col-span-2">Locker / Other</button>
+          </div>
+        </div>
+
+        <button id="submitPassBtn" type="submit" class="w-full py-5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:bg-slate-700 disabled:text-slate-500 text-white text-xl font-bold shadow-lg transition">
+          Start Hall Pass
+        </button>
+      </form>
+    </section>
+
+    <!-- Right: Currently Out (Tap to Return) -->
+    <section class="md:col-span-2 bg-slate-800 rounded-2xl p-6 border border-slate-700 shadow-xl flex flex-col">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-bold">Currently Out</h2>
+        <span id="outCountBadge" class="bg-slate-700 text-slate-200 text-sm font-bold px-3 py-1 rounded-full">0 / 2</span>
+      </div>
+      <p class="text-slate-400 text-sm mb-4">Returning? Tap your name to check back in.</p>
+      
+      <div id="kioskActiveList" class="space-y-3 flex-1">
+        <p class="text-slate-500 text-center py-8 italic">No one is out right now.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- TEACHER DASHBOARD VIEW -->
+  <main id="teacherView" class="hidden max-w-5xl mx-auto p-6 space-y-8">
+    <section class="bg-slate-800 rounded-2xl p-6 border border-slate-700">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-2xl font-bold">Active Passes (Live)</h2>
+          <p class="text-slate-400 text-sm">Timers turn red after 7 minutes.</p>
+        </div>
+      </div>
+      <div id="teacherActiveList" class="grid sm:grid-cols-2 gap-4">
+        <p class="text-slate-500 italic">No active passes.</p>
+      </div>
+    </section>
+
+    <section class="bg-slate-800 rounded-2xl p-6 border border-slate-700">
+      <h2 class="text-xl font-bold mb-4">Today's Completed Passes</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="text-slate-400 border-b border-slate-700">
+            <tr>
+              <th class="pb-3">Student</th>
+              <th class="pb-3">Destination</th>
+              <th class="pb-3">Time Out</th>
+              <th class="pb-3">Time Back</th>
+              <th class="pb-3">Duration</th>
+            </tr>
+          </thead>
+          <tbody id="completedLogBody" class="divide-y divide-slate-700/60"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // 1. SUPABASE CONFIGURATION
+    const SUPABASE_URL = 'https://pftfmhpjovaopbxtmvay.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_3hvWoTCfINd7mqo4Zkr2jA_KnEhhxfS';
+    const TEACHER_PIN = '1234';
+    const MAX_PASSES_OUT = 2;
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let selectedDestination = 'Restroom';
+    let activePasses = [];
+    let isTeacherMode = false;
+
+    // Highlight default destination
+    selectDest('Restroom');
+
+    function selectDest(dest) {
+      selectedDestination = dest;
+      document.querySelectorAll('.dest-btn').forEach(btn => {
+        if (btn.dataset.dest === dest) {
+          btn.classList.add('border-blue-500', 'bg-blue-600/20', 'text-white');
+          btn.classList.remove('border-slate-600', 'bg-slate-900');
+        } else {
+          btn.classList.remove('border-blue-500', 'bg-blue-600/20', 'text-white');
+          btn.classList.add('border-slate-600', 'bg-slate-900');
+        }
+      });
+    }
+
+    function toggleMode() {
+      if (!isTeacherMode) {
+        const pin = prompt('Enter Teacher PIN:');
+        if (pin !== TEACHER_PIN) {
+          if (pin !== null) alert('Incorrect PIN');
+          return;
+        }
+      }
+      isTeacherMode = !isTeacherMode;
+      document.getElementById('kioskView').classList.toggle('hidden', isTeacherMode);
+      document.getElementById('teacherView').classList.toggle('hidden', !isTeacherMode);
+      document.getElementById('modeToggleBtn').textContent = isTeacherMode ? 'Back to Kiosk' : 'Teacher View';
+    }
+
+    async function loadPasses() {
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+
+      const { data, error } = await db
+        .from('passes')
+        .select('*')
+        .gte('out_time', todayStart.toISOString())
+        .order('out_time', { ascending: false });
+
+      if (error) {
+        console.error('Supabase error:', error);
+        return;
+      }
+
+      activePasses = data.filter(p => p.status === 'active');
+      const completedPasses = data.filter(p => p.status === 'returned');
+      renderUI(activePasses, completedPasses);
+    }
+
+    async function createPass(e) {
+      e.preventDefault();
+      if (activePasses.length >= MAX_PASSES_OUT) return;
+
+      const nameInput = document.getElementById('studentNameInput');
+      const studentName = nameInput.value.trim();
+      if (!studentName) return;
+
+      nameInput.value = '';
+      await db.from('passes').insert([{
+        student_name: studentName,
+        destination: selectedDestination,
+        status: 'active'
+      }]);
+      loadPasses();
+    }
+
+    async function returnPass(id) {
+      await db.from('passes').update({
+        status: 'returned',
+        return_time: new Date().toISOString()
+      }).eq('id', id);
+      loadPasses();
+    }
+
+    function formatElapsed(outTimeStr) {
+      const diffSec = Math.max(0, Math.floor((Date.now() - new Date(outTimeStr).getTime()) / 1000));
+      const mins = Math.floor(diffSec / 60);
+      const secs = diffSec % 60;
+      return { mins, text: `${mins}:${secs.toString().padStart(2, '0')}` };
+    }
+
+    function renderUI(active, completed) {
+      // Capacity check
+      const atCapacity = active.length >= MAX_PASSES_OUT;
+      document.getElementById('capacityWarning').classList.toggle('hidden', !atCapacity);
+      document.getElementById('submitPassBtn').disabled = atCapacity;
+      document.getElementById('outCountBadge').textContent = `${active.length} / ${MAX_PASSES_OUT}`;
+
+      // Kiosk Active List
+      const kioskList = document.getElementById('kioskActiveList');
+      if (active.length === 0) {
+        kioskList.innerHTML = `<p class="text-slate-500 text-center py-8 italic">No one is out right now.</p>`;
+      } else {
+        kioskList.innerHTML = active.map(p => `
+          <button onclick="returnPass('${p.id}')" class="w-full text-left bg-slate-900 hover:bg-emerald-950/60 border border-slate-600 hover:border-emerald-500 p-4 rounded-xl transition flex items-center justify-between group">
+            <div>
+              <div class="font-bold text-lg text-white">${escapeHtml(p.student_name)}</div>
+              <div class="text-sm text-slate-400">${escapeHtml(p.destination)}</div>
+            </div>
+            <span class="bg-emerald-600 group-hover:bg-emerald-500 text-white text-sm font-bold px-3 py-2 rounded-lg">
+              I'm Back
+            </span>
+          </button>
+        `).join('');
+      }
+
+      // Teacher Active List
+      const teacherList = document.getElementById('teacherActiveList');
+      if (active.length === 0) {
+        teacherList.innerHTML = `<p class="text-slate-500 italic">No active passes.</p>`;
+      } else {
+        teacherList.innerHTML = active.map(p => {
+          const elapsed = formatElapsed(p.out_time);
+          const overdue = elapsed.mins >= 7;
+          return `
+            <div class="p-4 rounded-xl border ${overdue ? 'bg-red-950/40 border-red-500' : 'bg-slate-900 border-slate-700'} flex items-center justify-between">
+              <div>
+                <div class="font-bold text-lg">${escapeHtml(p.student_name)}</div>
+                <div class="text-sm text-slate-400">${escapeHtml(p.destination)}</div>
+              </div>
+              <div class="flex items-center gap-4">
+                <span class="pass-timer font-mono text-2xl font-bold ${overdue ? 'text-red-400' : 'text-emerald-400'}" data-out="${p.out_time}">
+                  ${elapsed.text}
+                </span>
+                <button onclick="returnPass('${p.id}')" class="bg-slate-700 hover:bg-slate-600 px-3 py-2 rounded-lg text-sm font-semibold">
+                  End Pass
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Completed Log
+      const logBody = document.getElementById('completedLogBody');
+      logBody.innerHTML = completed.map(p => {
+        const outD = new Date(p.out_time);
+        const retD = new Date(p.return_time);
+        const mins = Math.max(1, Math.round((retD - outD) / 60000));
+        return `
+          <tr>
+            <td class="py-3 font-medium">${escapeHtml(p.student_name)}</td>
+            <td class="py-3 text-slate-300">${escapeHtml(p.destination)}</td>
+            <td class="py-3 text-slate-400">${outD.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</td>
+            <td class="py-3 text-slate-400">${retD.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</td>
+            <td class="py-3 font-semibold">${mins} min</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    // Live timer tick every second
+    setInterval(() => {
+      document.querySelectorAll('.pass-timer').forEach(el => {
+        const elapsed = formatElapsed(el.dataset.out);
+        el.textContent = elapsed.text;
+        if (elapsed.mins >= 7) {
+          el.classList.remove('text-emerald-400');
+          el.classList.add('text-red-400');
+        }
+      });
+    }, 1000);
+
+    // Real-time sync across screens
+    db.channel('passes-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'passes' }, () => loadPasses())
+      .subscribe();
+
+    loadPasses();
+  </script>
+</body>
+</html>
