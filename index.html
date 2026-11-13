@@ -161,7 +161,6 @@
     // 1. SUPABASE CONFIGURATION
     const SUPABASE_URL = 'https://pftfmhpjovaopbxtmvay.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_3hvWoTCfINd7mqo4Zkr2jA_KnEhhxfS';
-    const TEACHER_PIN = '5462';
     const MAX_PASSES_OUT = 2;
     const REMINDER_MINUTES = 7;
 
@@ -197,11 +196,14 @@
       });
     }
 
-    function toggleMode() {
+ async function toggleMode() {
       if (!isTeacherMode) {
         const pin = prompt('Enter Teacher Passcode:');
-        if (pin !== TEACHER_PIN) {
-          if (pin !== null) alert('Incorrect Passcode');
+        if (pin === null) return;
+
+        const { data: isValid, error } = await db.rpc('verify_teacher_pin', { attempt: pin.trim() });
+        if (error || !isValid) {
+          alert('Incorrect Passcode');
           return;
         }
       }
