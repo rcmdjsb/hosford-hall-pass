@@ -7,89 +7,143 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen font-sans select-none">
+<body class="bg-[#092631] text-slate-100 min-h-screen font-sans select-none">
 
-  <!-- Top Navigation Bar -->
-  <header class="bg-slate-800 border-b border-slate-700 px-6 py-4 flex items-center justify-between">
-    <div class="flex items-center gap-3">
-      <div class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></div>
-      <h1 class="text-xl font-bold tracking-tight">Classroom Hall Pass</h1>
+  <!-- Top Navigation Bar (Hosford Husky Colors) -->
+  <header class="bg-[#0d3b4c] border-b border-[#1f7a99]/60 px-6 py-3 flex items-center justify-between shadow-lg">
+    <div class="flex items-center gap-4">
+      <img src="images.jpeg" alt="Hosford Huskies" class="w-12 h-12 rounded-xl object-cover border-2 border-[#7cc9e8] shadow" />
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#7cc9e8] animate-pulse"></span>
+          <h1 class="text-xl font-extrabold tracking-tight text-white">Hosford Hall Pass</h1>
+        </div>
+        <p class="text-xs text-[#a8dff5] font-medium">Huskies Digital Kiosk</p>
+      </div>
     </div>
-    <button id="modeToggleBtn" onclick="toggleMode()" class="text-sm bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-lg font-medium transition">
-      Teacher View
-    </button>
+
+    <div class="flex items-center gap-3">
+      <!-- Active Class Period Selector -->
+      <div class="flex items-center gap-2 bg-[#092631] border border-[#1f7a99] rounded-lg px-3 py-1.5">
+        <label for="periodSelect" class="text-xs font-bold uppercase tracking-wider text-[#7cc9e8]">Class:</label>
+        <select id="periodSelect" onchange="changePeriod(this.value)" class="bg-transparent text-white font-bold text-sm focus:outline-none cursor-pointer">
+          <option value="Period 1" class="bg-[#0d3b4c]">Period 1</option>
+          <option value="Period 4" class="bg-[#0d3b4c]">Period 4</option>
+          <option value="Period 5" class="bg-[#0d3b4c]">Period 5</option>
+          <option value="Period 6" class="bg-[#0d3b4c]">Period 6</option>
+          <option value="Period 7" class="bg-[#0d3b4c]">Period 7</option>
+        </select>
+      </div>
+
+      <button id="modeToggleBtn" onclick="toggleMode()" class="text-sm bg-[#1f7a99] hover:bg-[#2793b8] text-white px-4 py-2 rounded-lg font-semibold transition shadow">
+        Teacher View
+      </button>
+    </div>
   </header>
 
   <!-- STUDENT KIOSK VIEW -->
-  <main id="kioskView" class="max-w-4xl mx-auto p-6 grid md:grid-cols-5 gap-6">
+  <main id="kioskView" class="max-w-5xl mx-auto p-6 grid md:grid-cols-12 gap-6">
     
     <!-- Left: Sign Out Form -->
-    <section class="md:col-span-3 bg-slate-800 rounded-2xl p-6 border border-slate-700 shadow-xl">
-      <h2 class="text-2xl font-bold mb-1">Need a Hall Pass?</h2>
-      <p class="text-slate-400 text-sm mb-6">Enter your name and tap where you're headed.</p>
+    <section class="md:col-span-7 bg-[#0d3b4c] rounded-2xl p-6 border border-[#1f7a99]/50 shadow-xl">
+      <div class="flex items-center justify-between mb-1">
+        <h2 class="text-2xl font-bold text-white">Need a Hall Pass?</h2>
+        <span id="currentPeriodBadge" class="bg-[#1f7a99]/40 border border-[#7cc9e8]/50 text-[#a8dff5] text-xs font-bold px-3 py-1 rounded-full">Period 1</span>
+      </div>
+      <p class="text-[#a8dff5]/80 text-sm mb-6">Enter your name and tap where you're headed.</p>
 
-      <div id="capacityWarning" class="hidden mb-6 bg-amber-500/20 border border-amber-500 text-amber-200 p-4 rounded-xl text-center font-semibold">
-        2 students are currently out. Please wait for a pass to return!
+      <div id="capacityWarning" class="hidden mb-6 bg-amber-500/20 border border-amber-400 text-amber-100 p-4 rounded-xl text-sm font-semibold">
+        2 students are currently out. Add your name to the <strong>Waitlist Line</strong> on the right!
       </div>
 
-      <form id="passForm" onsubmit="createPass(event)" class="space-y-6">
+      <form id="passForm" onsubmit="createPass(event)" class="space-y-5">
         <div>
-          <label class="block text-sm font-medium text-slate-300 mb-2">Student Name</label>
+          <label class="block text-sm font-semibold text-[#a8dff5] mb-2">Student Name</label>
           <input id="studentNameInput" type="text" required placeholder="First & Last Initial (e.g. Maya R.)"
-            class="w-full text-xl bg-slate-900 border border-slate-600 rounded-xl px-4 py-4 text-white focus:outline-none focus:border-blue-500" />
+            class="w-full text-xl bg-[#092631] border border-[#1f7a99] rounded-xl px-4 py-4 text-white placeholder-slate-400 focus:outline-none focus:border-[#7cc9e8]" />
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-slate-300 mb-2">Destination</label>
+          <label class="block text-sm font-semibold text-[#a8dff5] mb-2">Destination</label>
           <div class="grid grid-cols-2 gap-3" id="destButtons">
-            <button type="button" onclick="selectDest('Restroom')" data-dest="Restroom" class="dest-btn py-4 px-3 rounded-xl border-2 border-slate-600 bg-slate-900 text-lg font-semibold hover:border-blue-400 transition">Restroom</button>
-            <button type="button" onclick="selectDest('Water Fountain')" data-dest="Water Fountain" class="dest-btn py-4 px-3 rounded-xl border-2 border-slate-600 bg-slate-900 text-lg font-semibold hover:border-blue-400 transition">Water</button>
-            <button type="button" onclick="selectDest('Office / Nurse')" data-dest="Office / Nurse" class="dest-btn py-4 px-3 rounded-xl border-2 border-slate-600 bg-slate-900 text-lg font-semibold hover:border-blue-400 transition">Office / Nurse</button>
-            <button type="button" onclick="selectDest('Counselor')" data-dest="Counselor" class="dest-btn py-4 px-3 rounded-xl border-2 border-slate-600 bg-slate-900 text-lg font-semibold hover:border-blue-400 transition">Counselor</button>
-            <button type="button" onclick="selectDest('Locker')" data-dest="Locker" class="dest-btn py-4 px-3 rounded-xl border-2 border-slate-600 bg-slate-900 text-lg font-semibold hover:border-blue-400 transition col-span-2">Locker / Other</button>
+            <button type="button" onclick="selectDest('Restroom')" data-dest="Restroom" class="dest-btn py-3.5 px-3 rounded-xl border-2 border-[#1f7a99] bg-[#092631] text-base font-bold transition">Restroom</button>
+            <button type="button" onclick="selectDest('Water Fountain')" data-dest="Water Fountain" class="dest-btn py-3.5 px-3 rounded-xl border-2 border-[#1f7a99] bg-[#092631] text-base font-bold transition">Water</button>
+            <button type="button" onclick="selectDest('Office / Nurse')" data-dest="Office / Nurse" class="dest-btn py-3.5 px-3 rounded-xl border-2 border-[#1f7a99] bg-[#092631] text-base font-bold transition">Office / Nurse</button>
+            <button type="button" onclick="selectDest('Counselor')" data-dest="Counselor" class="dest-btn py-3.5 px-3 rounded-xl border-2 border-[#1f7a99] bg-[#092631] text-base font-bold transition">Counselor</button>
+            <button type="button" onclick="selectDest('Locker / Other')" data-dest="Locker / Other" class="dest-btn py-3.5 px-3 rounded-xl border-2 border-[#1f7a99] bg-[#092631] text-base font-bold transition col-span-2">Locker / Other</button>
           </div>
         </div>
 
-        <button id="submitPassBtn" type="submit" class="w-full py-5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:bg-slate-700 disabled:text-slate-500 text-white text-xl font-bold shadow-lg transition">
+        <button id="submitPassBtn" type="submit" class="w-full py-4 rounded-xl bg-[#1f7a99] hover:bg-[#2896bc] text-white text-xl font-extrabold shadow-lg transition">
           Start Hall Pass
         </button>
       </form>
     </section>
 
-    <!-- Right: Currently Out (Tap to Return) -->
-    <section class="md:col-span-2 bg-slate-800 rounded-2xl p-6 border border-slate-700 shadow-xl flex flex-col">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-xl font-bold">Currently Out</h2>
-        <span id="outCountBadge" class="bg-slate-700 text-slate-200 text-sm font-bold px-3 py-1 rounded-full">0 / 2</span>
+    <!-- Right: Currently Out + Waitlist Line -->
+    <section class="md:col-span-5 flex flex-col gap-6">
+      <!-- Currently Out -->
+      <div class="bg-[#0d3b4c] rounded-2xl p-6 border border-[#1f7a99]/50 shadow-xl">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xl font-bold text-white">Currently Out</h2>
+          <span id="outCountBadge" class="bg-[#1f7a99] text-white text-sm font-extrabold px-3 py-1 rounded-full">0 / 2</span>
+        </div>
+        <p class="text-[#a8dff5]/80 text-xs mb-4">Returning? Tap your name to check back in.</p>
+        <div id="kioskActiveList" class="space-y-3">
+          <p class="text-[#a8dff5]/50 text-center py-6 italic text-sm">No one is out right now.</p>
+        </div>
       </div>
-      <p class="text-slate-400 text-sm mb-4">Returning? Tap your name to check back in.</p>
-      
-      <div id="kioskActiveList" class="space-y-3 flex-1">
-        <p class="text-slate-500 text-center py-8 italic">No one is out right now.</p>
+
+      <!-- Waitlist Line -->
+      <div class="bg-[#0d3b4c] rounded-2xl p-6 border border-[#1f7a99]/50 shadow-xl flex-1">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-lg font-bold text-white">Next in Line (Waitlist)</h2>
+          <span id="waitlistCountBadge" class="bg-[#092631] border border-[#1f7a99] text-[#7cc9e8] text-xs font-bold px-2.5 py-1 rounded-full">0 waiting</span>
+        </div>
+        <p class="text-[#a8dff5]/80 text-xs mb-4">When passes are full, sign up here to hold your spot in line.</p>
+        <div id="kioskWaitlist" class="space-y-2.5">
+          <p class="text-[#a8dff5]/50 text-center py-4 italic text-sm">No one waiting in line.</p>
+        </div>
       </div>
     </section>
   </main>
 
+  <!-- OVERDUE RETURN REMINDER POPUP MODAL -->
+  <div id="reminderModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-6 z-50">
+    <div class="bg-[#0d3b4c] border-2 border-amber-400 rounded-2xl max-w-md w-full p-6 text-center shadow-2xl space-y-4">
+      <div class="w-14 h-14 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 flex items-center justify-center mx-auto text-2xl font-black">!</div>
+      <h3 class="text-2xl font-extrabold text-white">Welcome Back, <span id="reminderStudentName">Student</span></h3>
+      <p id="reminderMinutesText" class="text-amber-300 font-bold text-sm"></p>
+      <p class="text-slate-100 text-base leading-relaxed bg-[#092631] p-4 rounded-xl border border-[#1f7a99]">
+        Friendly reminder: Other students in class are also waiting to use the restroom. Please be sure to use the restroom and return to class as quickly as possible!
+      </p>
+      <button onclick="closeReminderModal()" class="w-full py-3.5 rounded-xl bg-[#1f7a99] hover:bg-[#2896bc] text-white font-bold text-lg transition">
+        Got It — Checked In
+      </button>
+    </div>
+  </div>
+
   <!-- TEACHER DASHBOARD VIEW -->
   <main id="teacherView" class="hidden max-w-5xl mx-auto p-6 space-y-8">
-    <section class="bg-slate-800 rounded-2xl p-6 border border-slate-700">
+    <section class="bg-[#0d3b4c] rounded-2xl p-6 border border-[#1f7a99]/50">
       <div class="flex items-center justify-between mb-4">
         <div>
-          <h2 class="text-2xl font-bold">Active Passes (Live)</h2>
-          <p class="text-slate-400 text-sm">Timers turn red after 7 minutes.</p>
+          <h2 class="text-2xl font-bold text-white">Active Passes (Live)</h2>
+          <p class="text-[#a8dff5]/80 text-sm">Timers turn red after 7 minutes.</p>
         </div>
       </div>
       <div id="teacherActiveList" class="grid sm:grid-cols-2 gap-4">
-        <p class="text-slate-500 italic">No active passes.</p>
+        <p class="text-[#a8dff5]/50 italic">No active passes.</p>
       </div>
     </section>
 
-    <section class="bg-slate-800 rounded-2xl p-6 border border-slate-700">
-      <h2 class="text-xl font-bold mb-4">Today's Completed Passes</h2>
+    <section class="bg-[#0d3b4c] rounded-2xl p-6 border border-[#1f7a99]/50">
+      <h2 class="text-xl font-bold text-white mb-4">Today's Completed Passes</h2>
       <div class="overflow-x-auto">
         <table class="w-full text-left text-sm">
-          <thead class="text-slate-400 border-b border-slate-700">
+          <thead class="text-[#7cc9e8] border-b border-[#1f7a99]/50">
             <tr>
+              <th class="pb-3">Period</th>
               <th class="pb-3">Student</th>
               <th class="pb-3">Destination</th>
               <th class="pb-3">Time Out</th>
@@ -97,7 +151,7 @@
               <th class="pb-3">Duration</th>
             </tr>
           </thead>
-          <tbody id="completedLogBody" class="divide-y divide-slate-700/60"></tbody>
+          <tbody id="completedLogBody" class="divide-y divide-[#1f7a99]/30"></tbody>
         </table>
       </div>
     </section>
@@ -107,36 +161,47 @@
     // 1. SUPABASE CONFIGURATION
     const SUPABASE_URL = 'https://pftfmhpjovaopbxtmvay.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_3hvWoTCfINd7mqo4Zkr2jA_KnEhhxfS';
-    const TEACHER_PIN = '1234';
+    const TEACHER_PIN = '5462';
     const MAX_PASSES_OUT = 2;
+    const REMINDER_MINUTES = 7;
 
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let selectedDestination = 'Restroom';
+    let selectedPeriod = localStorage.getItem('hosford_period') || 'Period 1';
     let activePasses = [];
+    let waitlistPasses = [];
     let isTeacherMode = false;
 
-    // Highlight default destination
+    // Initialize Period & Destination
+    document.getElementById('periodSelect').value = selectedPeriod;
+    document.getElementById('currentPeriodBadge').textContent = selectedPeriod;
     selectDest('Restroom');
+
+    function changePeriod(val) {
+      selectedPeriod = val;
+      localStorage.setItem('hosford_period', val);
+      document.getElementById('currentPeriodBadge').textContent = val;
+    }
 
     function selectDest(dest) {
       selectedDestination = dest;
       document.querySelectorAll('.dest-btn').forEach(btn => {
         if (btn.dataset.dest === dest) {
-          btn.classList.add('border-blue-500', 'bg-blue-600/20', 'text-white');
-          btn.classList.remove('border-slate-600', 'bg-slate-900');
+          btn.classList.add('border-[#7cc9e8]', 'bg-[#1f7a99]/40', 'text-white');
+          btn.classList.remove('border-[#1f7a99]', 'bg-[#092631]', 'text-slate-300');
         } else {
-          btn.classList.remove('border-blue-500', 'bg-blue-600/20', 'text-white');
-          btn.classList.add('border-slate-600', 'bg-slate-900');
+          btn.classList.remove('border-[#7cc9e8]', 'bg-[#1f7a99]/40', 'text-white');
+          btn.classList.add('border-[#1f7a99]', 'bg-[#092631]', 'text-slate-300');
         }
       });
     }
 
     function toggleMode() {
       if (!isTeacherMode) {
-        const pin = prompt('Enter Teacher PIN:');
+        const pin = prompt('Enter Teacher Passcode:');
         if (pin !== TEACHER_PIN) {
-          if (pin !== null) alert('Incorrect PIN');
+          if (pin !== null) alert('Incorrect Passcode');
           return;
         }
       }
@@ -154,7 +219,7 @@
         .from('passes')
         .select('*')
         .gte('out_time', todayStart.toISOString())
-        .order('out_time', { ascending: false });
+        .order('out_time', { ascending: true });
 
       if (error) {
         console.error('Supabase error:', error);
@@ -162,33 +227,66 @@
       }
 
       activePasses = data.filter(p => p.status === 'active');
-      const completedPasses = data.filter(p => p.status === 'returned');
-      renderUI(activePasses, completedPasses);
+      waitlistPasses = data.filter(p => p.status === 'waiting');
+      const completedPasses = data.filter(p => p.status === 'returned').reverse();
+      renderUI(activePasses, waitlistPasses, completedPasses);
     }
 
     async function createPass(e) {
       e.preventDefault();
-      if (activePasses.length >= MAX_PASSES_OUT) return;
-
       const nameInput = document.getElementById('studentNameInput');
       const studentName = nameInput.value.trim();
       if (!studentName) return;
 
+      const isFull = activePasses.length >= MAX_PASSES_OUT;
       nameInput.value = '';
+
       await db.from('passes').insert([{
         student_name: studentName,
         destination: selectedDestination,
-        status: 'active'
+        period: selectedPeriod,
+        status: isFull ? 'waiting' : 'active'
       }]);
       loadPasses();
     }
 
+    async function promoteWaitlistPass(id) {
+      if (activePasses.length >= MAX_PASSES_OUT) {
+        alert('Still waiting for a current pass to return before starting the next pass!');
+        return;
+      }
+      await db.from('passes').update({
+        status: 'active',
+        out_time: new Date().toISOString()
+      }).eq('id', id);
+      loadPasses();
+    }
+
+    async function cancelWaitlistPass(id) {
+      await db.from('passes').delete().eq('id', id);
+      loadPasses();
+    }
+
     async function returnPass(id) {
+      const pass = activePasses.find(p => p.id === id);
+      if (pass) {
+        const elapsed = formatElapsed(pass.out_time);
+        if (elapsed.mins >= REMINDER_MINUTES && !isTeacherMode) {
+          document.getElementById('reminderStudentName').textContent = pass.student_name;
+          document.getElementById('reminderMinutesText').textContent = `You were out for ${elapsed.mins} minutes.`;
+          document.getElementById('reminderModal').classList.remove('hidden');
+        }
+      }
+
       await db.from('passes').update({
         status: 'returned',
         return_time: new Date().toISOString()
       }).eq('id', id);
       loadPasses();
+    }
+
+    function closeReminderModal() {
+      document.getElementById('reminderModal').classList.add('hidden');
     }
 
     function formatElapsed(outTimeStr) {
@@ -198,50 +296,83 @@
       return { mins, text: `${mins}:${secs.toString().padStart(2, '0')}` };
     }
 
-    function renderUI(active, completed) {
-      // Capacity check
+    function renderUI(active, waiting, completed) {
       const atCapacity = active.length >= MAX_PASSES_OUT;
       document.getElementById('capacityWarning').classList.toggle('hidden', !atCapacity);
-      document.getElementById('submitPassBtn').disabled = atCapacity;
+      
+      const submitBtn = document.getElementById('submitPassBtn');
+      if (atCapacity) {
+        submitBtn.textContent = 'Join Waitlist Line';
+        submitBtn.classList.remove('bg-[#1f7a99]', 'hover:bg-[#2896bc]');
+        submitBtn.classList.add('bg-amber-600', 'hover:bg-amber-500');
+      } else {
+        submitBtn.textContent = 'Start Hall Pass';
+        submitBtn.classList.add('bg-[#1f7a99]', 'hover:bg-[#2896bc]');
+        submitBtn.classList.remove('bg-amber-600', 'hover:bg-amber-500');
+      }
+
       document.getElementById('outCountBadge').textContent = `${active.length} / ${MAX_PASSES_OUT}`;
+      document.getElementById('waitlistCountBadge').textContent = `${waiting.length} waiting`;
 
       // Kiosk Active List
       const kioskList = document.getElementById('kioskActiveList');
       if (active.length === 0) {
-        kioskList.innerHTML = `<p class="text-slate-500 text-center py-8 italic">No one is out right now.</p>`;
+        kioskList.innerHTML = `<p class="text-[#a8dff5]/50 text-center py-6 italic text-sm">No one is out right now.</p>`;
       } else {
         kioskList.innerHTML = active.map(p => `
-          <button onclick="returnPass('${p.id}')" class="w-full text-left bg-slate-900 hover:bg-emerald-950/60 border border-slate-600 hover:border-emerald-500 p-4 rounded-xl transition flex items-center justify-between group">
+          <button onclick="returnPass('${p.id}')" class="w-full text-left bg-[#092631] hover:bg-emerald-950/70 border border-[#1f7a99] hover:border-emerald-400 p-4 rounded-xl transition flex items-center justify-between group">
             <div>
               <div class="font-bold text-lg text-white">${escapeHtml(p.student_name)}</div>
-              <div class="text-sm text-slate-400">${escapeHtml(p.destination)}</div>
+              <div class="text-xs text-[#7cc9e8]">${escapeHtml(p.period || '')} • ${escapeHtml(p.destination)}</div>
             </div>
-            <span class="bg-emerald-600 group-hover:bg-emerald-500 text-white text-sm font-bold px-3 py-2 rounded-lg">
+            <span class="bg-emerald-600 group-hover:bg-emerald-500 text-white text-sm font-bold px-3.5 py-2 rounded-lg shadow">
               I'm Back
             </span>
           </button>
         `).join('');
       }
 
+      // Kiosk Waitlist
+      const waitlistEl = document.getElementById('kioskWaitlist');
+      if (waiting.length === 0) {
+        waitlistEl.innerHTML = `<p class="text-[#a8dff5]/50 text-center py-4 italic text-sm">No one waiting in line.</p>`;
+      } else {
+        waitlistEl.innerHTML = waiting.map((p, idx) => `
+          <div class="bg-[#092631] border border-[#1f7a99]/60 p-3 rounded-xl flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-full bg-[#1f7a99] text-white font-extrabold text-sm flex items-center justify-center">#${idx + 1}</span>
+              <div>
+                <div class="font-bold text-sm text-white">${escapeHtml(p.student_name)}</div>
+                <div class="text-xs text-[#a8dff5]/70">${escapeHtml(p.destination)}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              ${!atCapacity ? `<button onclick="promoteWaitlistPass('${p.id}')" class="bg-[#1f7a99] hover:bg-[#2896bc] text-white text-xs font-bold px-3 py-1.5 rounded-lg">Go Now</button>` : ''}
+              <button onclick="cancelWaitlistPass('${p.id}')" class="text-slate-400 hover:text-red-400 text-xs px-2 py-1" title="Remove from line">✕</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
       // Teacher Active List
       const teacherList = document.getElementById('teacherActiveList');
       if (active.length === 0) {
-        teacherList.innerHTML = `<p class="text-slate-500 italic">No active passes.</p>`;
+        teacherList.innerHTML = `<p class="text-[#a8dff5]/50 italic">No active passes.</p>`;
       } else {
         teacherList.innerHTML = active.map(p => {
           const elapsed = formatElapsed(p.out_time);
-          const overdue = elapsed.mins >= 7;
+          const overdue = elapsed.mins >= REMINDER_MINUTES;
           return `
-            <div class="p-4 rounded-xl border ${overdue ? 'bg-red-950/40 border-red-500' : 'bg-slate-900 border-slate-700'} flex items-center justify-between">
+            <div class="p-4 rounded-xl border ${overdue ? 'bg-red-950/50 border-red-500' : 'bg-[#092631] border-[#1f7a99]'} flex items-center justify-between">
               <div>
-                <div class="font-bold text-lg">${escapeHtml(p.student_name)}</div>
-                <div class="text-sm text-slate-400">${escapeHtml(p.destination)}</div>
+                <div class="font-bold text-lg text-white">${escapeHtml(p.student_name)}</div>
+                <div class="text-xs text-[#7cc9e8]">${escapeHtml(p.period || '')} • ${escapeHtml(p.destination)}</div>
               </div>
               <div class="flex items-center gap-4">
                 <span class="pass-timer font-mono text-2xl font-bold ${overdue ? 'text-red-400' : 'text-emerald-400'}" data-out="${p.out_time}">
                   ${elapsed.text}
                 </span>
-                <button onclick="returnPass('${p.id}')" class="bg-slate-700 hover:bg-slate-600 px-3 py-2 rounded-lg text-sm font-semibold">
+                <button onclick="returnPass('${p.id}')" class="bg-[#1f7a99] hover:bg-[#2896bc] text-white px-3 py-2 rounded-lg text-sm font-semibold">
                   End Pass
                 </button>
               </div>
@@ -258,18 +389,19 @@
         const mins = Math.max(1, Math.round((retD - outD) / 60000));
         return `
           <tr>
-            <td class="py-3 font-medium">${escapeHtml(p.student_name)}</td>
+            <td class="py-3 text-[#7cc9e8] font-semibold">${escapeHtml(p.period || '-')}</td>
+            <td class="py-3 font-medium text-white">${escapeHtml(p.student_name)}</td>
             <td class="py-3 text-slate-300">${escapeHtml(p.destination)}</td>
             <td class="py-3 text-slate-400">${outD.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</td>
             <td class="py-3 text-slate-400">${retD.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</td>
-            <td class="py-3 font-semibold">${mins} min</td>
+            <td class="py-3 font-semibold ${mins >= REMINDER_MINUTES ? 'text-amber-400' : 'text-white'}">${mins} min</td>
           </tr>
         `;
       }).join('');
     }
 
     function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+      return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     }
 
     // Live timer tick every second
@@ -277,7 +409,7 @@
       document.querySelectorAll('.pass-timer').forEach(el => {
         const elapsed = formatElapsed(el.dataset.out);
         el.textContent = elapsed.text;
-        if (elapsed.mins >= 7) {
+        if (elapsed.mins >= REMINDER_MINUTES) {
           el.classList.remove('text-emerald-400');
           el.classList.add('text-red-400');
         }
